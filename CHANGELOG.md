@@ -5,6 +5,12 @@ Format: Keep a Changelog. Versioning: semantic, dates in IST.
 
 ## [Unreleased]
 
+### Fixed
+- The fixed header no longer sits on the hero. The hero reserves the header's
+  height at every width, and short laptop screens get a tighter hero rhythm, so
+  the wordmark, the nav and the small caps line clear the headline block and the
+  facts row still ends inside the first screen at 1280x720.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added
