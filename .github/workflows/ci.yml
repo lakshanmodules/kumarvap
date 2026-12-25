@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No plain-http links
+        run: |
+          if grep -rnE 'http://[a-z0-9.-]+' --include='*.html' --include='*.css' --include='*.js' . ; then
+            echo "::error::plain http link found"; exit 1
+          fi
+          echo "ok: every link is https or relative"
+
+      - name: No secrets in the shipped tree
+        run: |
+          if grep -rniE '(api[_-]?key|client[_-]?secret|bearer [a-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)' \
+               --include='*.html' --include='*.css' --include='*.js' --include='*.json' . ; then
+            echo "::error::possible secret committed"; exit 1
+          fi
+          echo "ok: no keys or tokens found"
+
+      - name: Every local asset resolves
+        run: |
+          python3 - <<'PY'
+          import os, re, sys, urllib.parse
+          root = os.getcwd()
+          bad = []
+          for dirpath, _, files in os.walk(root):
+              if '/.git' in dirpath:
+                  continue
+              for f in files:
+                  if not f.endswith(('.html', '.css')):
+                      continue
+                  p = os.path.join(dirpath, f)
+                  text = open(p, encoding='utf-8', errors='ignore').read()
+                  for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
+                      u = m.group(1)
+                      if u.startswith(('#', 'http', 'mailto:', 'tel:', 'data:')):
+                          continue
+                      rel = urllib.parse.unquote(u.split('#')[0].split('?')[0])
+                      # A page served from the domain root may link "/img/x.jpg";
+                      # that path is the repository root, not the filesystem root.
+                      target = os.path.join(root, rel.lstrip('/')) if rel.startswith('/') else os.path.normpath(os.path.join(dirpath, rel))
+                      if not os.path.exists(target):
+                          bad.append(f"{os.path.relpath(p, root)} -> {u}")
+          if bad:
+              print("\n".join(bad)); sys.exit("::error::missing local assets")
+          print("ok: every local asset resolves")
+          PY
+
+      - name: Dark is the default theme
+        run: |
+          grep -q 'kv_theme' v2/index.html && grep -q 'kv_theme' v2/links/index.html \
+            && echo "ok: theme default present on both pages" \
+            || { echo "::error::theme default missing"; exit 1; }

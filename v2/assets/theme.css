@@ -1,0 +1,83 @@
+/* Kumar Videos & Photos, v2. Theme layer.
+   Dark is the default; light is a remembered choice. This file only re-themes:
+   it swaps the palette tokens the page already uses and fixes the few places
+   that carry a hard-coded colour, so nothing inverts by filter. */
+
+html[data-theme="dark"]{
+  --paper:#12100e;
+  --paper-2:#1b1714;
+  --ink:#f3ece1;
+  --ink-soft:#ded5c8;
+  --muted:#a4968a;
+  --line:rgba(243,236,225,.18);
+  --line-soft:rgba(243,236,225,.10);
+  --accent:#c8503a;
+  --gold:#c39b4e;
+  --dark:#0d0b0a;
+  --dark-2:#151210;
+  --cream:#f3ece1;
+  --cream-dim:rgba(243,236,225,.62);
+  color-scheme:dark;
+}
+html:not([data-theme="dark"]){color-scheme:light}
+
+/* surfaces that were hard-coded light */
+html[data-theme="dark"] .hdr.solid{background:rgba(18,16,14,.94);border-bottom-color:rgba(243,236,225,.14)}
+html[data-theme="dark"] .mobile-nav{background:rgba(18,16,14,.98);border-bottom-color:rgba(243,236,225,.14);color:var(--ink)}
+html[data-theme="dark"] .mobile-nav .mobile-wa{border-color:var(--ink)}
+html[data-theme="dark"] .skip{background:var(--cream);color:#12100e}
+html[data-theme="dark"] .f a{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .btn.solid,
+html[data-theme="dark"] .studio .btn.solid{background:var(--cream);color:#12100e}
+html[data-theme="dark"] .btn.solid:hover,
+html[data-theme="dark"] .studio .btn.solid:hover{background:var(--accent);color:var(--cream)}
+html[data-theme="dark"] .btn.line.dark-line{border-color:rgba(243,236,225,.42);color:var(--ink)}
+html[data-theme="dark"] .btn.line.dark-line:hover{background:var(--cream);color:#12100e;border-color:var(--cream)}
+html[data-theme="dark"] .studio .btn.line{border-color:rgba(243,236,225,.42);color:var(--ink)}
+html[data-theme="dark"] .studio .btn.line:hover{background:var(--cream);color:#12100e;border-color:var(--cream)}
+html[data-theme="dark"] .film:hover .play{background:var(--accent);border-color:var(--accent)}
+html[data-theme="dark"] .play::after{border-left-color:var(--cream)}
+html[data-theme="dark"] .ticker{background:var(--paper-2);border-bottom-color:var(--line-soft)}
+html[data-theme="dark"] .reviews{background:var(--paper-2)}
+html[data-theme="dark"] .quotes p{color:var(--ink-soft)}
+html[data-theme="dark"] .items strong{color:var(--ink)}
+html[data-theme="dark"] ::selection{background:var(--accent);color:#fff}
+
+/* the theme control: same single icon control as the links page */
+.theme-toggle{
+  flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:transparent;border:1px solid currentColor;color:inherit;cursor:pointer;
+  opacity:.85;transition:opacity .25s var(--ease),transform .25s var(--ease),background .25s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.theme-toggle:hover{opacity:1;transform:scale(1.06)}
+.theme-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.theme-toggle svg{width:16px;height:16px;fill:currentColor;transition:transform .45s var(--ease),opacity .3s var(--ease)}
+.theme-toggle .i-sun{display:none}
+html[data-theme="dark"] .theme-toggle .i-sun{display:block}
+html[data-theme="dark"] .theme-toggle .i-moon{display:none}
+.theme-toggle:active svg{transform:rotate(-18deg) scale(.92)}
+@media (max-width:1024px){
+  .theme-toggle{width:36px;height:36px;margin-left:auto}
+  .theme-toggle svg{width:15px;height:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .theme-toggle,.theme-toggle svg{transition:none}
+}
+
+/* narrow phones: the header carries brand, theme control and menu, so let it shrink */
+@media (max-width:420px){
+  .bar{gap:10px;padding-left:16px;padding-right:12px}
+  .brand{min-width:0;overflow:hidden}
+  .brand-name{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .theme-toggle{width:34px;height:34px;margin-left:0}
+  .theme-toggle svg{width:15px;height:15px}
+  .menu-btn{padding:8px}
+}
+
+/* layout fix: at phone widths the chapter grid is a single column, but one
+   figure still asked for grid-column 7 / span 6, which opened six implicit
+   columns and pushed the page 30px sideways at 320. */
+@media (max-width:760px){
+  .f.right{grid-column:1 / -1}
+}
